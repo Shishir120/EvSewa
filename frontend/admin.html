@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EV Sewa Station Admin</title>
+    <link rel="stylesheet" href="/ui/admin.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="aurora aurora-a"></div>
+      <div class="aurora aurora-b"></div>
+
+      <section class="login-shell" id="loginShell">
+        <div class="login-panel">
+          <div class="brand-lockup">
+            <span class="brand-kicker">EV Sewa</span>
+            <h1>Station manager command center</h1>
+            <p>
+              Run your charging station with a clear live view of bookings,
+              charger usage, revenue, queue pressure, and daily operations in
+              one place.
+            </p>
+          </div>
+
+          <form id="loginForm" class="login-form">
+            <label>
+              <span>Station</span>
+              <select id="stationSelect" required>
+                <option value="">Loading stations...</option>
+              </select>
+            </label>
+            <label>
+              <span>Password</span>
+              <input
+                id="passwordInput"
+                type="password"
+                value="password"
+                required
+                autocomplete="current-password"
+              />
+            </label>
+            <button type="submit">Enter dashboard</button>
+            <p class="helper-text">
+              Choose your station, open the live dashboard, and track what is
+              happening right now as well as past revenue and reservation
+              records. Shared manager password: <code>password</code>.
+            </p>
+            <p class="error-text" id="loginError"></p>
+          </form>
+        </div>
+
+        <div class="hero-panel">
+          <div class="hero-card">
+            <div class="hero-copy">
+              <span class="eyebrow">Smarter Station Control</span>
+              <h2>Help managers respond faster, plan better, and keep every charger performing at its best.</h2>
+            </div>
+            <div class="hero-visual">
+              <div class="hero-orb hero-orb-a"></div>
+              <div class="hero-orb hero-orb-b"></div>
+              <div class="hero-screen">
+                <div class="mini-sidebar">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="mini-dashboard">
+                  <div class="mini-topline">
+                    <div class="mini-chip">Live EV Ops</div>
+                    <div class="mini-chip alt">Station AI</div>
+                  </div>
+                  <div class="mini-stat-row">
+                    <article>
+                      <strong>12</strong>
+                      <span>Bookings</span>
+                    </article>
+                    <article>
+                      <strong>87%</strong>
+                      <span>Load</span>
+                    </article>
+                    <article>
+                      <strong>NPR 42k</strong>
+                      <span>Revenue</span>
+                    </article>
+                  </div>
+                  <div class="mini-chart-row">
+                    <div class="mini-bars">
+                      <span style="height: 38%"></span>
+                      <span style="height: 62%"></span>
+                      <span style="height: 84%"></span>
+                      <span style="height: 58%"></span>
+                      <span style="height: 92%"></span>
+                    </div>
+                    <div class="mini-ring"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="ev-illustration">
+                <div class="charger-tower">
+                  <span class="charger-screen"></span>
+                  <span class="charger-port"></span>
+                </div>
+                <div class="car-body">
+                  <span class="car-roof"></span>
+                  <span class="car-window"></span>
+                  <span class="car-glow"></span>
+                </div>
+                <div class="charge-line"></div>
+                <div class="wheel wheel-left"></div>
+                <div class="wheel wheel-right"></div>
+              </div>
+            </div>
+            <div class="hero-metrics">
+              <article>
+                <strong>Live station awareness</strong>
+                <span>Monitor active charging, waiting vehicles, and charger availability in real time</span>
+              </article>
+              <article>
+                <strong>Revenue clarity</strong>
+                <span>Review day, week, and month performance with drill-down charts and records</span>
+              </article>
+              <article>
+                <strong>Operational decisions</strong>
+                <span>Spot congestion early, understand demand patterns, and improve customer experience</span>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="dashboard-shell hidden" id="dashboardShell">
+        <header class="topbar">
+          <div>
+            <span class="brand-kicker">Station Manager</span>
+            <h1 id="stationName">Loading station...</h1>
+            <p id="stationMeta">Connecting to live operations feed...</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="live-pill">
+              <span class="live-dot"></span>
+              <span id="lastUpdatedLabel">Waiting for realtime feed</span>
+            </div>
+            <button class="ghost-button" id="logoutButton" type="button">
+              Log out
+            </button>
+          </div>
+        </header>
+
+        <section class="kpi-grid" id="kpiGrid"></section>
+
+        <section class="dashboard-grid">
+          <article class="panel panel-wide">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Revenue</span>
+                <h2 id="revenueTitle">Weekly revenue</h2>
+              </div>
+              <div class="panel-actions">
+                <div class="segmented-control" id="revenueGranularity">
+                  <button type="button" data-granularity="day">Day</button>
+                  <button type="button" data-granularity="week" class="active">Week</button>
+                  <button type="button" data-granularity="month">Month</button>
+                </div>
+                <label class="date-picker hidden" id="analyticsDatePickerWrap">
+                  <span>Date</span>
+                  <input type="date" id="analyticsDatePicker" />
+                </label>
+                <div class="range-nav">
+                  <button type="button" id="revenuePrevButton">Previous</button>
+                  <strong id="analyticsRangeLabel">This week</strong>
+                  <button type="button" id="revenueNextButton">Next</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-bars" id="revenueBars"></div>
+            <div class="metric-strip analytics-strip hidden" id="analyticsBucketDetail"></div>
+            <div class="metric-strip analytics-strip" id="analyticsSummary"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Reservation Mix</span>
+                <h2>Status distribution</h2>
+              </div>
+            </div>
+            <div class="donut-layout">
+              <div class="donut-chart" id="statusDonut"></div>
+              <div class="legend-list" id="statusLegend"></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Live Pressure</span>
+                <h2>Occupancy pulse</h2>
+              </div>
+            </div>
+            <div class="sparkline-wrap">
+              <svg id="occupancySparkline" viewBox="0 0 320 120" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="metric-strip" id="pulseStats"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Station Snapshot</span>
+                <h2>Operational overview</h2>
+              </div>
+            </div>
+            <dl class="info-grid" id="stationInfo"></dl>
+          </article>
+
+          <article class="panel panel-wide">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Ports</span>
+                <h2>Live charger availability</h2>
+              </div>
+            </div>
+            <div class="ports-grid" id="portsGrid"></div>
+          </article>
+
+          <article class="panel panel-wide">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Live Sessions</span>
+                <h2>Charging right now</h2>
+              </div>
+            </div>
+            <div class="active-session-grid" id="activeSessionCards"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Port</th>
+                    <th>Status</th>
+                    <th>Charge</th>
+                    <th>Window</th>
+                    <th>Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="activeReservationsTable"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Queue</span>
+                <h2>Waiting customers</h2>
+              </div>
+            </div>
+            <div class="table-wrap compact">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Port</th>
+                    <th>Start</th>
+                  </tr>
+                </thead>
+                <tbody id="queueTable"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Upcoming</span>
+                <h2>Booked next</h2>
+              </div>
+            </div>
+            <div class="table-wrap compact">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Port</th>
+                    <th>Start</th>
+                  </tr>
+                </thead>
+                <tbody id="upcomingTable"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel panel-wide">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Activity Log</span>
+                <h2>Recent reservations</h2>
+              </div>
+              <div class="panel-actions">
+                <div class="segmented-control" id="historyStatusFilter">
+                  <button type="button" data-status="all" class="active">All</button>
+                  <button type="button" data-status="completed">Completed</button>
+                  <button type="button" data-status="cancelled">Cancelled</button>
+                </div>
+                <div class="range-nav">
+                  <button type="button" id="historyPrevButton">Prev</button>
+                  <strong id="historyRangeLabel">Records 1-5</strong>
+                  <button type="button" id="historyNextButton">Next</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Status</th>
+                    <th>Port</th>
+                    <th>Start</th>
+                    <th>Energy</th>
+                    <th>Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="recentReservationsTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="/ui/admin.js"></script>
+  </body>
+</html>

@@ -1,0 +1,210 @@
+﻿EV SEWA - FULL SETUP GUIDE (Windows + Android USB)
+===================================================
+
+This file gives complete steps to run the project from scratch.
+
+--------------------------------------------------
+1) PREREQUISITES
+--------------------------------------------------
+
+Install these first:
+
+A. Python
+- Install Python 3.11+ (recommended 3.11.x)
+- Verify:
+  python --version
+
+B. Flutter SDK
+- Install Flutter stable
+- Verify:
+  flutter --version
+
+C. Android tools
+- Install Android Studio (for SDK/platform-tools) OR install platform-tools directly
+- Verify ADB:
+  adb version
+
+D. Optional (recommended): uv package manager
+- Install uv
+- Verify:
+  uv --version
+
+--------------------------------------------------
+2) CLONE / OPEN PROJECT
+--------------------------------------------------
+
+Project root should be:
+  e:\Minor-Project\evsewa_codex
+
+In terminal:
+  cd e:\Minor-Project\evsewa_codex
+
+--------------------------------------------------
+3) BACKEND ENVIRONMENT VARIABLES (.env)
+--------------------------------------------------
+
+Create file .env in project root with:
+
+SECRET_KEY=your_secret_key_here
+EMAIL_ADDRESS=your_email@gmail.com
+EMAIL_PASSWORD=your_gmail_app_password
+
+Notes:
+- EMAIL_PASSWORD should be Gmail App Password if using Gmail SMTP.
+- If email is not configured, auth reset/otp mail flow may fail.
+
+--------------------------------------------------
+4) BACKEND INSTALL + RUN
+--------------------------------------------------
+
+Option A (recommended): using uv
+
+  cd e:\Minor-Project\evsewa_codex
+  uv sync
+  uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Option B: using pip + venv
+
+  cd e:\Minor-Project\evsewa_codex
+  python -m venv .venv
+  .\.venv\Scripts\activate
+  pip install -r requirements.txt
+  uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Backend should be available at:
+- API: http://127.0.0.1:8000
+- Docs: http://127.0.0.1:8000/docs
+
+Important:
+- Database file (evsewa.db) is auto-created.
+- If evsewa.db is deleted, backend will create it again on startup.
+
+--------------------------------------------------
+5) ANDROID PHONE SETUP (USB DEBUG)
+--------------------------------------------------
+
+On phone:
+- Enable Developer Options
+- Enable USB Debugging
+- Connect phone with USB cable
+- Accept debugging prompt on phone
+
+On PC terminal:
+  adb devices
+
+You should see your device listed (not "unauthorized").
+
+--------------------------------------------------
+6) ADB REVERSE (PHONE -> LOCAL BACKEND)
+--------------------------------------------------
+
+This step is required for physical device using localhost backend.
+
+Run:
+  adb reverse tcp:8000 tcp:8000
+
+Check (optional):
+  adb reverse --list
+
+If you disconnect/reconnect phone, run adb reverse again.
+
+--------------------------------------------------
+7) FLUTTER APP INSTALL + RUN
+--------------------------------------------------
+
+Open new terminal:
+  cd e:\Minor-Project\evsewa_codex\mobile\evsewa_app
+  flutter pub get
+
+Run app with backend + websocket endpoints:
+  flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=WS_BASE_URL=ws://127.0.0.1:8000
+
+If multiple devices are connected, select your device or use:
+  flutter devices
+  flutter run -d <device_id> --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=WS_BASE_URL=ws://127.0.0.1:8000
+
+--------------------------------------------------
+8) APP ICON / NAME (already configured)
+--------------------------------------------------
+
+App label is set to "EV Sewa".
+If logo asset changes, regenerate launcher icon:
+
+  cd e:\Minor-Project\evsewa_codex\mobile\evsewa_app
+  flutter pub get
+  flutter pub run flutter_launcher_icons
+
+--------------------------------------------------
+9) DAILY RUN WORKFLOW (SHORT VERSION)
+--------------------------------------------------
+
+Terminal 1 (backend):
+  cd e:\Minor-Project\evsewa_codex
+  uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Terminal 2 (adb):
+  adb devices
+  adb reverse tcp:8000 tcp:8000
+
+Terminal 3 (flutter):
+  cd e:\Minor-Project\evsewa_codex\mobile\evsewa_app
+  flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=WS_BASE_URL=ws://127.0.0.1:8000
+
+--------------------------------------------------
+10) TROUBLESHOOTING
+--------------------------------------------------
+
+A. App cannot login / cannot call API
+- Ensure backend terminal is running
+- Ensure adb reverse is set
+- Ensure dart defines are passed in flutter run
+
+B. Device disconnected / "Lost connection to device"
+- Reconnect cable
+- Check adb devices
+- Re-run adb reverse
+- Re-run flutter run
+
+C. Build cache issues
+- In mobile/evsewa_app:
+  flutter clean
+  flutter pub get
+  flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=WS_BASE_URL=ws://127.0.0.1:8000
+
+D. Backend import/module errors
+- Ensure command uses new entrypoint:
+  uvicorn app.main:app --reload
+
+E. 422 errors from station endpoints
+- Restart backend
+- Confirm request params in /docs
+- Hot restart app
+
+--------------------------------------------------
+11) OPTIONAL CHECKS
+--------------------------------------------------
+
+Backend syntax quick check:
+  python -m py_compile evsewa.py
+
+Flutter analyze:
+  cd e:\Minor-Project\evsewa_codex\mobile\evsewa_app
+  dart analyze
+
+--------------------------------------------------
+12) PROJECT PATHS YOU WILL USE OFTEN
+--------------------------------------------------
+
+Backend entry:
+  app/main.py
+
+Backend routers:
+  app/api/routers/
+
+Mobile app:
+  mobile/evsewa_app/
+
+Station dataset:
+  app/data/stations.json
+
+Done.

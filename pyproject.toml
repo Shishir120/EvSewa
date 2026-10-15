@@ -1,0 +1,19 @@
+[project]
+name = "evsewa-codex"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "fastapi[standard]>=0.129.0",
+    "firebase-admin>=7.1.0",
+    "greenlet>=3.3.1",
+    "psycopg2-binary>=2.9.11",
+    "pwdlib[argon2]>=0.3.0",
+    "pydantic-settings>=2.13.0",
+    "pyjwt>=2.11.0",
+    "python-jose[cryptography]>=3.5.0",
+    "simpy>=4.1.1",
+    "sqlalchemy>=2.0.46",
+]

@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.env
+.env.*
+*.apk
+myenv
+# Local runtime artifacts
+evsewa.db
+uploads/
+Graphics/
+# Flutter build artifacts
+mobile/evsewa_app/build/
+mobile/evsewa_app/.dart_tool/
